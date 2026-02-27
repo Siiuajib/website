@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SteamVault — حسابات ستيم أوفلاين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --surface: #0d1117;
+  --surface2: #131b2e;
+  --surface3: #1a2540;
+  --border: rgba(100,180,255,0.12);
+  --accent: #1a9fff;
+  --accent2: #00e5ff;
+  --gold: #c7ae6a;
+  --green: #4dff91;
+  --red: #ff4757;
+  --text: #c7d5e0;
+  --text-bright: #e8f4ff;
+  --text-dim: #4a6080;
+  --glow-blue: 0 0 30px rgba(26,159,255,0.4);
+  --glow-gold: 0 0 20px rgba(199,174,106,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#060810}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),var(--accent2));border-radius:3px}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(26,159,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(26,159,255,0.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.bg-glow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(26,159,255,0.07) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+.lang-bar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:8px 24px;background:rgba(6,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.lang-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:6px 16px;border-radius:20px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;transition:all 0.3s;margin-right:8px}
+.lang-btn:hover,.lang-btn.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:var(--glow-blue)}
+
+header{position:relative;z-index:10;padding:100px 24px 50px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(26,159,255,0.1);border:1px solid rgba(26,159,255,0.3);border-radius:30px;padding:6px 18px;font-size:13px;color:var(--accent2);margin-bottom:24px;animation:pulse-badge 2s infinite}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(26,159,255,0.3)}50%{box-shadow:0 0 0 8px rgba(26,159,255,0)}}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--green);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.site-logo{font-family:'Orbitron',monospace;font-size:clamp(36px,7vw,80px);font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 40%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px;filter:drop-shadow(0 0 40px rgba(0,229,255,0.3))}
+.site-tagline{font-size:clamp(14px,2.5vw,18px);color:var(--text-dim);margin-bottom:40px;font-weight:300}
+.hero-stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--accent2);display:block}
+.stat-label{font-size:12px;color:var(--text-dim)}
+
+.promo-banner{position:relative;z-index:10;margin:0 24px 40px;background:linear-gradient(135deg,#0d1f3a,#0a1628);border:1px solid rgba(26,159,255,0.2);border-radius:16px;padding:20px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;overflow:hidden}
+.promo-banner::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(26,159,255,0.02) 10px,rgba(26,159,255,0.02) 20px)}
+.promo-text{position:relative}
+.promo-text-ar{font-size:18px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.promo-text-en{font-size:13px;color:var(--text-dim);font-family:'Rajdhani',sans-serif}
+.promo-price-wrap{position:relative;text-align:center}
+.promo-price-label{font-size:11px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
+.promo-price-value{font-family:'Orbitron',monospace;font-size:42px;font-weight:900;color:var(--gold);text-shadow:var(--glow-gold);line-height:1}
+.promo-price-sub{font-size:12px;color:var(--text-dim)}
+
+.search-wrap{position:relative;z-index:10;max-width:500px;margin:0 auto 30px;padding:0 24px}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 50px 14px 20px;color:var(--text-bright);font-family:'Cairo',sans-serif;font-size:15px;transition:all 0.3s;outline:none}
+.search-input:focus{border-color:rgba(26,159,255,0.5);box-shadow:0 0 0 3px rgba(26,159,255,0.1)}
+.search-icon{position:absolute;left:38px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:18px;pointer-events:none}
+
+.filter-section{position:relative;z-index:10;padding:0 24px 30px;text-align:center}
+.filter-title{font-size:13px;color:var(--text-dim);margin-bottom:16px;letter-spacing:2px;text-transform:uppercase}
+.filter-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.filter-tab{background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:7px 16px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;transition:all 0.25s}
+.filter-tab:hover{border-color:rgba(26,159,255,0.4);color:var(--text)}
+.filter-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:white;box-shadow:var(--glow-blue)}
+
+.results-count{position:relative;z-index:10;text-align:center;margin-bottom:20px;font-size:13px;color:var(--text-dim)}
+.results-count span{color:var(--accent2);font-weight:700}
+
+.games-grid{position:relative;z-index:10;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;max-width:1500px;margin:0 auto;padding:0 24px 60px}
+
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;animation:fadeInUp 0.5s ease both}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.game-card:hover{transform:translateY(-8px) scale(1.01);border-color:rgba(26,159,255,0.4);box-shadow:0 20px 60px rgba(0,0,0,0.5),var(--glow-blue)}
+.game-card.hidden{display:none}
+
+.card-img-wrap{position:relative;overflow:hidden;height:160px}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease}
+.game-card:hover .card-img-wrap img{transform:scale(1.08)}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(6,8,16,0.95) 100%)}
+.card-badge{position:absolute;top:10px;right:10px;background:rgba(6,8,16,0.85);backdrop-filter:blur(10px);border:1px solid rgba(26,159,255,0.3);border-radius:6px;padding:3px 9px;font-size:10px;color:var(--accent2);font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px}
+.card-offline-tag{position:absolute;top:10px;left:10px;background:rgba(77,255,145,0.15);border:1px solid rgba(77,255,145,0.4);border-radius:6px;padding:3px 9px;font-size:10px;color:var(--green);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px}
+
+.card-body{padding:14px}
+.card-rating{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.stars{color:var(--gold);font-size:11px;letter-spacing:1px}
+.rating-count{font-size:11px;color:var(--text-dim)}
+.card-title-ar{font-size:16px;font-weight:700;color:var(--text-bright);margin-bottom:2px;line-height:1.3}
+.card-title-en{font-size:12px;color:var(--text-dim);font-family:'Rajdhani',sans-serif;margin-bottom:8px}
+.card-desc{font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.card-price{display:flex;align-items:baseline;gap:6px}
+.price-old{font-size:11px;color:var(--text-dim);text-decoration:line-through}
+.price-new{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--gold);text-shadow:0 0 15px rgba(199,174,106,0.5)}
+.buy-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;padding:9px 18px;color:white;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.3s;white-space:nowrap}
+.buy-btn:hover{transform:scale(1.05);box-shadow:var(--glow-blue)}
+
+.how-section{position:relative;z-index:10;padding:60px 24px;max-width:1000px;margin:0 auto}
+.how-title{text-align:center;font-size:clamp(22px,3.5vw,32px);font-weight:700;color:var(--text-bright);margin-bottom:10px}
+.how-sub{text-align:center;color:var(--text-dim);font-size:14px;margin-bottom:50px}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 20px;text-align:center;transition:all 0.3s;position:relative;overflow:hidden}
+.step-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transition:transform 0.3s}
+.step-card:hover::before{transform:scaleX(1)}
+.step-card:hover{border-color:rgba(26,159,255,0.3);transform:translateY(-4px)}
+.step-num{font-family:'Orbitron',monospace;font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.step-icon{font-size:32px;margin-bottom:12px}
+.step-title-ar{font-size:15px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.step-title-en{font-size:12px;color:var(--accent);font-family:'Rajdhani',sans-serif;margin-bottom:8px}
+.step-desc{font-size:12px;color:var(--text-dim);line-height:1.6}
+
+.contact-section{position:relative;z-index:10;padding:60px 24px 80px;text-align:center}
+.contact-title{font-size:clamp(22px,3.5vw,32px);font-weight:700;color:var(--text-bright);margin-bottom:10px}
+.contact-sub{color:var(--text-dim);font-size:14px;margin-bottom:40px}
+.contact-cards{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 36px;text-decoration:none;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:220px}
+.contact-card:hover{transform:translateY(-6px)}
+.contact-card.telegram{border-color:rgba(0,136,204,0.3)}
+.contact-card.telegram:hover{border-color:#0088cc;box-shadow:0 20px 50px rgba(0,136,204,0.2)}
+.contact-card.email{border-color:rgba(234,67,53,0.3)}
+.contact-card.email:hover{border-color:#ea4335;box-shadow:0 20px 50px rgba(234,67,53,0.2)}
+.contact-icon{font-size:40px}
+.contact-label-ar{font-size:14px;font-weight:700;color:var(--text-bright)}
+.contact-label-en{font-size:12px;color:var(--text-dim);font-family:'Rajdhani',sans-serif}
+.contact-value{font-size:14px;color:var(--accent2);font-family:'Rajdhani',sans-serif;font-weight:600;direction:ltr}
+
+footer{position:relative;z-index:10;border-top:1px solid var(--border);padding:24px;text-align:center;color:var(--text-dim);font-size:12px}
+footer span{color:var(--accent2)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface);border:1px solid rgba(26,159,255,0.3);border-radius:20px;max-width:500px;width:100%;overflow:hidden;transform:scale(0.9);transition:transform 0.3s;box-shadow:0 40px 100px rgba(0,0,0,0.7),var(--glow-blue)}
+.modal-overlay.open .modal-box{transform:scale(1)}
+.modal-img{width:100%;height:200px;object-fit:cover}
+.modal-body{padding:24px}
+.modal-genre{font-size:11px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-family:'Rajdhani',sans-serif}
+.modal-title-ar{font-size:22px;font-weight:700;color:var(--text-bright);margin-bottom:4px}
+.modal-title-en{font-size:14px;color:var(--text-dim);font-family:'Rajdhani',sans-serif;margin-bottom:12px}
+.modal-desc{font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:20px}
+.modal-features{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.feature-tag{background:rgba(26,159,255,0.1);border:1px solid rgba(26,159,255,0.25);border-radius:6px;padding:4px 12px;font-size:11px;color:var(--accent2)}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);gap:12px}
+.modal-price{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--gold);text-shadow:var(--glow-gold)}
+.modal-btns{display:flex;gap:10px}
+.btn-order{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:12px 24px;color:white;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.3s}
+.btn-order:hover{transform:scale(1.05);box-shadow:var(--glow-blue)}
+.btn-close-modal{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text-dim);cursor:pointer;font-size:16px;transition:all 0.3s}
+.btn-close-modal:hover{background:var(--red);border-color:var(--red);color:white}
+
+.no-results{text-align:center;padding:60px 24px;color:var(--text-dim);display:none;grid-column:1/-1}
+.no-results.show{display:block}
+.no-results-icon{font-size:48px;margin-bottom:16px}
+.no-results-text-ar{font-size:18px;color:var(--text);margin-bottom:6px}
+
+body.ltr{direction:ltr}
+body.ltr .search-icon{right:38px;left:auto}
+body.ltr .search-input{padding:14px 20px 14px 50px}
+body.ltr .card-badge{right:auto;left:10px}
+body.ltr .card-offline-tag{left:auto;right:10px}
+
+.section-header{position:relative;z-index:10;text-align:center;padding:0 24px 20px}
+.section-title{font-size:clamp(20px,3vw,28px);font-weight:700;color:var(--text-bright)}
+.section-title span{color:var(--accent2)}
+
+@media(max-width:600px){
+  .games-grid{grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 40px}
+  .card-body{padding:10px}
+  .card-title-ar{font-size:13px}
+  .price-new{font-size:16px}
+  .buy-btn{padding:7px 10px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="lang-bar">
+  <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">🌐 العربية</button>
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">🌐 English</button>
+</div>
+
+<header>
+  <div class="hero-badge">
+    <span id="badge-text">✅ جميع الحسابات أوفلاين - تعمل بدون إنترنت</span>
+  </div>
+  <div class="site-logo">SteamVault</div>
+  <div class="site-tagline" id="tagline">متجر حسابات ستيم الأوفلاين — العب بدون انقطاع</div>
+  <div class="hero-stats">
+    <div class="stat-item"><span class="stat-num">500+</span><span class="stat-label" id="stat1">عميل راضٍ</span></div>
+    <div class="stat-item"><span class="stat-num" id="gameCount">80</span><span class="stat-label" id="stat2">لعبة متاحة</span></div>
+    <div class="stat-item"><span class="stat-num">$1</span><span class="stat-label" id="stat3">سعر موحد</span></div>
+    <div class="stat-item"><span class="stat-num">⚡</span><span class="stat-label" id="stat4">تسليم فوري</span></div>
+  </div>
+</header>
+
+<div class="promo-banner">
+  <div class="promo-text">
+    <div class="promo-text-ar" id="promo-main">🔥 عرض لا يُفوَّت! كل الألعاب بسعر ثابت</div>
+    <div class="promo-text-en" id="promo-sub">احصل على حساب ستيم أوفلاين لأفضل الألعاب بدولار واحد فقط</div>
+  </div>
+  <div class="promo-price-wrap">
+    <div class="promo-price-label" id="promo-label">السعر الموحد</div>
+    <div class="promo-price-value">$1</div>
+    <div class="promo-price-sub" id="promo-per">لكل حساب</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <input type="text" class="search-input" id="searchInput" placeholder="🔍 ابحث عن لعبة..." oninput="filterGames()" />
+  <span class="search-icon">🔍</span>
+</div>
+
+<div class="filter-section">
+  <div class="filter-title" id="filter-title">تصفية حسب النوع</div>
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="all" onclick="setFilter(this,'all')" id="f-all">الكل</button>
+    <button class="filter-tab" data-filter="action" onclick="setFilter(this,'action')" id="f-action">أكشن</button>
+    <button class="filter-tab" data-filter="rpg" onclick="setFilter(this,'rpg')" id="f-rpg">RPG</button>
+    <button class="filter-tab" data-filter="adventure" onclick="setFilter(this,'adventure')" id="f-adventure">مغامرة</button>
+    <button class="filter-tab" data-filter="simulation" onclick="setFilter(this,'simulation')" id="f-simulation">محاكاة</button>
+    <button class="filter-tab" data-filter="strategy" onclick="setFilter(this,'strategy')" id="f-strategy">استراتيجية</button>
+    <button class="filter-tab" data-filter="horror" onclick="setFilter(this,'horror')" id="f-horror">رعب</button>
+    <button class="filter-tab" data-filter="sports" onclick="setFilter(this,'sports')" id="f-sports">رياضة</button>
+    <button class="filter-tab" data-filter="shooter" onclick="setFilter(this,'shooter')" id="f-shooter">شوتر</button>
+    <button class="filter-tab" data-filter="indie" onclick="setFilter(this,'indie')" id="f-indie">إندي</button>
+  </div>
+</div>
+
+<div class="section-header">
+  <div class="section-title"><span id="section-title-text">🎮 أشهر الألعاب المتاحة</span></div>
+</div>
+
+<div class="results-count" id="resultsCount"><span id="countNum">80</span> <span id="countLabel">لعبة متاحة</span></div>
+
+<div class="games-grid" id="gamesGrid">
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🔍</div>
+    <div class="no-results-text-ar" id="no-res-text">لا توجد نتائج — جرب البحث بكلمة أخرى</div>
+  </div>
+</div>
+
+<div class="how-section">
+  <div class="how-title" id="how-title">كيف يعمل؟</div>
+  <div class="how-sub" id="how-sub">خطوات بسيطة للحصول على حسابك</div>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-icon">🎮</div><div class="step-num">01</div><div class="step-title-ar" id="s1-ar">اختر لعبتك</div><div class="step-title-en">Browse &amp; Select</div><div class="step-desc" id="s1-desc">تصفح مكتبتنا واختر اللعبة التي تريدها بسعر 1 دولار فقط</div></div>
+    <div class="step-card"><div class="step-icon">💬</div><div class="step-num">02</div><div class="step-title-ar" id="s2-ar">تواصل معنا</div><div class="step-title-en">Telegram / Email</div><div class="step-desc" id="s2-desc">أرسل لنا عبر التيليغرام أو البريد مع اسم اللعبة</div></div>
+    <div class="step-card"><div class="step-icon">💳</div><div class="step-num">03</div><div class="step-title-ar" id="s3-ar">أتمّ الدفع</div><div class="step-title-en">$1 Only</div><div class="step-desc" id="s3-desc">ادفع دولاراً واحداً فقط عبر الطريقة المتفق عليها</div></div>
+    <div class="step-card"><div class="step-icon">⚡</div><div class="step-num">04</div><div class="step-title-ar" id="s4-ar">استلم الحساب</div><div class="step-title-en">Instant Delivery</div><div class="step-desc" id="s4-desc">يُرسل إليك الحساب فوراً بعد تأكيد الدفع. العب مباشرة!</div></div>
+  </div>
+</div>
+
+<div class="contact-section">
+  <div class="contact-title" id="contact-title">📞 تواصل معنا</div>
+  <div class="contact-sub" id="contact-sub">نحن هنا لمساعدتك على مدار الساعة</div>
+  <div class="contact-cards">
+    <a href="https://t.me/bpfsf" target="_blank" class="contact-card telegram">
+      <div class="contact-icon">✈️</div>
+      <div class="contact-label-ar" id="tg-label">تيليغرام</div>
+      <div class="contact-label-en">Telegram</div>
+      <div class="contact-value">@bpfsf</div>
+    </a>
+    <a href="mailto:piceo8594@gmail.com" class="contact-card email">
+      <div class="contact-icon">📧</div>
+      <div class="contact-label-ar" id="em-label">البريد الإلكتروني</div>
+      <div class="contact-label-en">Email</div>
+      <div class="contact-value">piceo8594@gmail.com</div>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <span>SteamVault</span> | <span id="footer-text">جميع الحقوق محفوظة © 2025 — حسابات أوفلاين تعمل بدون إنترنت</span>
+</footer>
+
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <img src="" alt="" class="modal-img" id="modalImg" />
+    <div class="modal-body">
+      <div class="modal-genre" id="modalGenre"></div>
+      <div class="modal-title-ar" id="modalTitleAr"></div>
+      <div class="modal-title-en" id="modalTitleEn"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-features" id="modalFeatures"></div>
+      <div class="modal-footer">
+        <div class="modal-price">$1</div>
+        <div class="modal-btns">
+          <button class="btn-close-modal" onclick="closeModal()">✕</button>
+          <a href="https://t.me/bpfsf" target="_blank"><button class="btn-order" id="modalOrderBtn">🛒 اطلب الآن</button></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAMES = [
+  // RPG
+  {id:1,titleAr:"ذا ويتشر 3",titleEn:"The Witcher 3: Wild Hunt",genre:"rpg",genreAr:"RPG / مغامرة",genreEn:"RPG / Adventure",descAr:"استمر في مغامرات جيرالت في عالم مفتوح مذهل مع قصص جانبية لا تُحصى ورسومات خلابة.",descEn:"Continue Geralt's adventures in a stunning open world with countless side quests.",rating:5,ratingCount:"98k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg",features:["أوفلاين كامل","عالم مفتوح","DLC مضمن","200+ ساعة"]},
+  {id:2,titleAr:"سايبربانك 2077",titleEn:"Cyberpunk 2077",genre:"rpg",genreAr:"RPG / أكشن",genreEn:"RPG / Action",descAr:"مدينة النيون وقصة V المثيرة في عالم مستقبلي مفتوح مليء بالتحقيقات والمهام.",descEn:"Neon city and V's thrilling story in an open futuristic world full of investigations.",rating:4.5,ratingCount:"120k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg",features:["أوفلاين كامل","رسومات 4K","Phantom Liberty","عالم مستقبلي"]},
+  {id:3,titleAr:"إيلدن رينج",titleEn:"Elden Ring",genre:"rpg",genreAr:"Action RPG",genreEn:"Action RPG",descAr:"من FromSoftware وجورج RR مارتن — عالم ضخم مليء بالتحديات والمعارك الملحمية.",descEn:"From FromSoftware and George R.R. Martin — a massive challenging world.",rating:5,ratingCount:"350k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg",features:["أوفلاين كامل","عالم ضخم","Shadow of Erdtree","صعوبة ملحمية"]},
+  {id:4,titleAr:"مونستر هانتر وورلد",titleEn:"Monster Hunter: World",genre:"rpg",genreAr:"RPG / أكشن",genreEn:"Action RPG",descAr:"اصطد الوحوش الضخمة في عوالم حية مذهلة. تجربة لا تُنسى مع Iceborne.",descEn:"Hunt massive monsters in stunning living worlds with Iceborne expansion.",rating:5,ratingCount:"95k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/582010/header.jpg",features:["أوفلاين كامل","Iceborne DLC","100+ ساعة","عالم حي"]},
+  {id:5,titleAr:"داركسولز 3",titleEn:"Dark Souls III",genre:"rpg",genreAr:"Action RPG",genreEn:"Action RPG",descAr:"الجزء الثالث من سلسلة Dark Souls الأسطورية بمعارك صعبة وعالم مذهل.",descEn:"The third installment of the legendary Dark Souls series with brutal combat.",rating:4.5,ratingCount:"110k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg",features:["أوفلاين كامل","DLC مضمن","معارك صعبة","عالم مترابط"]},
+  {id:6,titleAr:"سيكيرو: شادوز داي تووايس",titleEn:"Sekiro: Shadows Die Twice",genre:"rpg",genreAr:"Action RPG",genreEn:"Action RPG",descAr:"لعبة سامورائي من FromSoftware بنظام قتال فريد وقصة يابانية مذهلة.",descEn:"A samurai game from FromSoftware with a unique combat system.",rating:5,ratingCount:"75k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/814380/header.jpg",features:["أوفلاين كامل","سامورائي","قتال فريد","قصة يابانية"]},
+  {id:7,titleAr:"بالدرز غيت 3",titleEn:"Baldur's Gate 3",genre:"rpg",genreAr:"RPG / استراتيجية",genreEn:"RPG / Strategy",descAr:"أفضل لعبة RPG في التاريخ — قصة ملحمية مع شخصيات لا تُنسى وخيارات لا حصر لها.",descEn:"The best RPG ever made — epic story with unforgettable characters.",rating:5,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg",features:["أوفلاين كامل","RPG كامل","شخصيات عميقة","قصة ملحمية"]},
+  {id:8,titleAr:"ذا وتشر 2",titleEn:"The Witcher 2",genre:"rpg",genreAr:"RPG / مغامرة",genreEn:"RPG / Adventure",descAr:"الجزء الثاني من رحلة جيرالت مع قصة مثيرة وخيارات تؤثر في مجرى الأحداث.",descEn:"Geralt's second journey with a thrilling story and impactful choices.",rating:4.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/20920/header.jpg",features:["أوفلاين كامل","خيارات مؤثرة","قصة غنية"]},
+  {id:9,titleAr:"ماس إفكت ليجنداري",titleEn:"Mass Effect Legendary Edition",genre:"rpg",genreAr:"RPG / شوتر",genreEn:"RPG / Shooter",descAr:"ثلاثية ماس إفكت الأسطورية في حزمة واحدة — قصة علمية خيالية لا مثيل لها.",descEn:"The legendary Mass Effect trilogy in one package — unparalleled sci-fi story.",rating:5,ratingCount:"60k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1328670/header.jpg",features:["أوفلاين كامل","3 ألعاب بسعر واحد","خيال علمي","RPG ملحمي"]},
+  {id:10,titleAr:"ديفل ماي كراي 5",titleEn:"Devil May Cry 5",genre:"rpg",genreAr:"أكشن / RPG",genreEn:"Action RPG",descAr:"معارك أسطورية مع دانتي ونيرو في عالم شيطاني مذهل الرسومات.",descEn:"Legendary battles with Dante and Nero in a stunning demonic world.",rating:4.5,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/601150/header.jpg",features:["أوفلاين كامل","أكشن سريع","3 شخصيات","Special Edition"]},
+
+  // Action
+  {id:11,titleAr:"جي تي إيه 5",titleEn:"GTA V",genre:"action",genreAr:"أكشن / جريمة",genreEn:"Action / Crime",descAr:"لوس سانتوس تنتظرك! ثلاث شخصيات وعالم مفتوح لا نهاية له من المغامرات.",descEn:"Los Santos awaits! Three characters and an endless open world of adventures.",rating:4.5,ratingCount:"500k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg",features:["أوفلاين كامل","3 شخصيات","عالم ضخم","قصة رائعة"]},
+  {id:12,titleAr:"هيلو إنفينيت",titleEn:"Halo Infinite",genre:"action",genreAr:"أكشن / FPS",genreEn:"Action / FPS",descAr:"عودة ماستر تشيف في أكشن خارج هذا العالم. أفضل إطلاق في السلسلة.",descEn:"Master Chief returns in out-of-this-world action. Best launch in the series.",rating:4,ratingCount:"60k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/header.jpg",features:["أوفلاين كامل","FPS ملحمي","Grappleshot","قصة رائعة"]},
+  {id:13,titleAr:"غود أوف وور",titleEn:"God of War",genre:"action",genreAr:"أكشن / مغامرة",genreEn:"Action / Adventure",descAr:"كراتوس وأتريوس في رحلة ملحمية عبر الأساطير الإسكندنافية.",descEn:"Kratos and Atreus on an epic journey through Norse mythology.",rating:5,ratingCount:"180k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg",features:["أوفلاين كامل","قصة أسطورية","أكشن رهيب","رسومات خلابة"]},
+  {id:14,titleAr:"غود أوف وور راغناروك",titleEn:"God of War: Ragnarök",genre:"action",genreAr:"أكشن / مغامرة",genreEn:"Action / Adventure",descAr:"استمرار الملحمة الإسكندنافية مع كراتوس في مواجهة الآلهة الأعداء.",descEn:"The Norse epic continues as Kratos faces enemy gods.",rating:5,ratingCount:"150k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2322010/header.jpg",features:["أوفلاين كامل","تكملة مباشرة","Valhalla DLC","عالم أوسع"]},
+  {id:15,titleAr:"سبايدرمان ريماستر",titleEn:"Marvel's Spider-Man Remastered",genre:"action",genreAr:"أكشن / بطل خارق",genreEn:"Action / Superhero",descAr:"كن سبايدرمان في نيويورك! تأرجح بين ناطحات السحاب وأوقف المجرمين.",descEn:"Be Spider-Man in New York! Swing between skyscrapers and stop criminals.",rating:5,ratingCount:"130k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1817190/header.jpg",features:["أوفلاين كامل","نيويورك كاملة","DLC مضمن","Miles Morales"]},
+  {id:16,titleAr:"سبايدرمان مايلز موراليس",titleEn:"Spider-Man: Miles Morales",genre:"action",genreAr:"أكشن / بطل خارق",genreEn:"Action / Superhero",descAr:"قصة مايلز موراليس كسبايدرمان الجديد في مدينة نيويورك المزهرة بالثلج.",descEn:"Miles Morales's story as the new Spider-Man in a snow-covered New York.",rating:5,ratingCount:"90k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/header.jpg",features:["أوفلاين كامل","قصة عاطفية","قدرات جديدة","رسومات جميلة"]},
+  {id:17,titleAr:"باتمان آركام نايت",titleEn:"Batman: Arkham Knight",genre:"action",genreAr:"أكشن / بطل خارق",genreEn:"Action / Superhero",descAr:"آخر فصل في رحلة باتمان مع باتموبايل رهيب وقصة درامية لا تُنسى.",descEn:"Batman's final chapter with an awesome Batmobile and unforgettable dramatic story.",rating:4.5,ratingCount:"80k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/208650/header.jpg",features:["أوفلاين كامل","باتموبايل","جوثام كاملة","DLC مضمن"]},
+  {id:18,titleAr:"سبلنترسيل كاوس ثيوري",titleEn:"Splinter Cell: Chaos Theory",genre:"action",genreAr:"أكشن / تسلل",genreEn:"Action / Stealth",descAr:"سام فيشر في مهمة تجسس خطيرة تتطلب الدقة والخداع والتخفي.",descEn:"Sam Fisher on a dangerous spy mission requiring precision and stealth.",rating:4.5,ratingCount:"25k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/13570/header.jpg",features:["أوفلاين كامل","تجسس","تسلل","كلاسيك"]},
+  {id:19,titleAr:"أسيسن كريد أوريجينز",titleEn:"Assassin's Creed Origins",genre:"action",genreAr:"أكشن / RPG",genreEn:"Action / RPG",descAr:"بداية أسطورة الحشاشين في مصر الفرعونية مع باياك الصياد الشرس.",descEn:"The legendary origin of the Assassins in Ancient Egypt with fierce hunter Bayek.",rating:4.5,ratingCount:"70k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/582160/header.jpg",features:["أوفلاين كامل","مصر الفرعونية","RPG عميق","DLC مضمن"]},
+  {id:20,titleAr:"أسيسن كريد أوديسي",titleEn:"Assassin's Creed Odyssey",genre:"action",genreAr:"أكشن / RPG",genreEn:"Action / RPG",descAr:"اليونان القديمة بكل عظمتها — اختر بطلك واكتب قصتك الخاصة.",descEn:"Ancient Greece in all its glory — choose your hero and write your own story.",rating:4.5,ratingCount:"85k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/812140/header.jpg",features:["أوفلاين كامل","اليونان القديمة","خيارات متعددة","عالم ضخم"]},
+  {id:21,titleAr:"أسيسن كريد فالهالا",titleEn:"Assassin's Creed Valhalla",genre:"action",genreAr:"أكشن / RPG",genreEn:"Action / RPG",descAr:"كن فايكنغ واغزو إنجلترا في ملحمة وكينغ مليئة بالمعارك الشرسة.",descEn:"Be a Viking and conquer England in a bloody epic full of fierce battles.",rating:4,ratingCount:"65k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2208920/header.jpg",features:["أوفلاين كامل","فايكينغ","إنجلترا القرن 9","DLC ضخم"]},
+  {id:22,titleAr:"وولف إنشتاين 2",titleEn:"Wolfenstein II: The New Colossus",genre:"action",genreAr:"FPS / أكشن",genreEn:"FPS / Action",descAr:"BJ بلازكوفيتش يعود لتحرير أمريكا من النازيين في حرب مثيرة ومجنونة.",descEn:"BJ Blazkowicz returns to liberate America from Nazis in a thrilling mad war.",rating:4.5,ratingCount:"35k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/612880/header.jpg",features:["أوفلاين كامل","FPS","قصة جامدة","أكشن سريع"]},
+  {id:23,titleAr:"ديوم إيتيرنال",titleEn:"DOOM Eternal",genre:"action",genreAr:"FPS / أكشن",genreEn:"FPS / Action",descAr:"الدووم سلايير يعود بقوة مضاعفة لإبادة جيوش الجحيم بأسلحة مدمرة.",descEn:"The Doom Slayer returns with double the power to annihilate hell's armies.",rating:5,ratingCount:"90k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/782330/header.jpg",features:["أوفلاين كامل","FPS سريع","موسيقى رهيبة","Ancient Gods DLC"]},
+
+  // Adventure
+  {id:24,titleAr:"ريد ديد ريدمبشن 2",titleEn:"Red Dead Redemption 2",genre:"adventure",genreAr:"أكشن / مغامرة",genreEn:"Action / Adventure",descAr:"عالم مفتوح مذهل في الغرب الأمريكي مع قصة عاطفية عن عصابة آرثر مورغان.",descEn:"A breathtaking open world in the American West with an emotional story.",rating:5,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",features:["أوفلاين كامل","عالم حي","قصة ملحمية","رسومات واقعية"]},
+  {id:25,titleAr:"هورايزون زيرو داون",titleEn:"Horizon Zero Dawn",genre:"adventure",genreAr:"أكشن / مغامرة",genreEn:"Action / Adventure",descAr:"عالم ما بعد الحضارة مليء بالروبوتات الضخمة. قصة فريدة مذهلة.",descEn:"A post-civilization world full of giant robots. A stunning unique story.",rating:4.5,ratingCount:"80k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1151640/header.jpg",features:["أوفلاين كامل","Complete Edition","قصة فريدة","عالم مستقبلي"]},
+  {id:26,titleAr:"ديث سترانديغ",titleEn:"Death Stranding",genre:"adventure",genreAr:"مغامرة / بقاء",genreEn:"Adventure / Survival",descAr:"تجربة فريدة من هيديو كوجيما في عالم ما بعد الكارثة. فلسفة وجودية.",descEn:"A unique experience from Hideo Kojima in a post-apocalyptic world.",rating:4.5,ratingCount:"45k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1190460/header.jpg",features:["أوفلاين كامل","قصة فلسفية","عالم فريد","Director's Cut"]},
+  {id:27,titleAr:"لاست أوف أس 1",titleEn:"The Last of Us Part I",genre:"adventure",genreAr:"مغامرة / بقاء",genreEn:"Adventure / Survival",descAr:"قصة جويل وإيلي في عالم ما بعد الوباء — أحد أعظم قصص ألعاب الفيديو.",descEn:"Joel and Ellie's story in a post-pandemic world — one of gaming's greatest stories.",rating:5,ratingCount:"95k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/header.jpg",features:["أوفلاين كامل","قصة رهيبة","رسومات جديدة","Remake كامل"]},
+  {id:28,titleAr:"لاست أوف أس 2",titleEn:"The Last of Us Part II",genre:"adventure",genreAr:"مغامرة / بقاء",genreEn:"Adventure / Survival",descAr:"استمرار رحلة إيلي في عالم مظلم مع قصة عاطفية مثيرة للجدل.",descEn:"Ellie's continued journey in a dark world with an emotionally controversial story.",rating:4.5,ratingCount:"70k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2531310/header.jpg",features:["أوفلاين كامل","Remastered","قصة معقدة","No Return Mode"]},
+  {id:29,titleAr:"أوتلاست",titleEn:"Outlast",genre:"adventure",genreAr:"رعب / مغامرة",genreEn:"Horror / Adventure",descAr:"صحفي يتسلل لمستشفى مجانين مهجور — رعب حقيقي بدون أسلحة.",descEn:"A journalist infiltrates an abandoned asylum — true horror with no weapons.",rating:4.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/238320/header.jpg",features:["أوفلاين كامل","رعب حقيقي","بدون أسلحة","جو مرعب"]},
+  {id:30,titleAr:"أنتشارتد 4",titleEn:"Uncharted 4",genre:"adventure",genreAr:"مغامرة / أكشن",genreEn:"Adventure / Action",descAr:"ناثان درايك في مغامرته الأخيرة بحثاً عن كنز مدفون في مناطق نائية.",descEn:"Nathan Drake's last adventure searching for buried treasure in remote areas.",rating:5,ratingCount:"75k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1659420/header.jpg",features:["أوفلاين كامل","قصة رائعة","رسومات خلابة","Lost Legacy مضمن"]},
+  {id:31,titleAr:"إيت تايكس تو",titleEn:"It Takes Two",genre:"adventure",genreAr:"مغامرة / تعاون",genreEn:"Adventure / Co-op",descAr:"لعبة مغامرة مبتكرة تحتفظ بإبداع لا مثيل له — فازت بجائزة اللعبة عام 2021.",descEn:"An innovative adventure game with unmatched creativity — Game of the Year 2021.",rating:5,ratingCount:"85k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1426210/header.jpg",features:["أوفلاين كامل","أفضل لعبة 2021","إبداع لا مثيل","تعاون زوجين"]},
+  {id:32,titleAr:"أليكس",titleEn:"Half-Life: Alyx",genre:"adventure",genreAr:"VR / مغامرة",genreEn:"VR / Adventure",descAr:"تجربة VR لا مثيل لها من Valve في عالم Half-Life الشهير.",descEn:"An unmatched VR experience from Valve in the famous Half-Life universe.",rating:5,ratingCount:"50k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/546560/header.jpg",features:["أوفلاين كامل","VR","عالم Half-Life","قصة رائعة"]},
+
+  // Horror
+  {id:33,titleAr:"ريزيدنت إيفل 4 ريميك",titleEn:"Resident Evil 4 Remake",genre:"horror",genreAr:"رعب / أكشن",genreEn:"Horror / Action",descAr:"ريميك أسطوري للنسخة الأصلية مع رسومات مذهلة وقصة محسّنة وDLC رائع.",descEn:"Legendary remake of the original with stunning graphics and improved story.",rating:5,ratingCount:"110k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/header.jpg",features:["أوفلاين كامل","Separate Ways DLC","رسومات 4K","رعب حقيقي"]},
+  {id:34,titleAr:"ريزيدنت إيفل 2 ريميك",titleEn:"Resident Evil 2 Remake",genre:"horror",genreAr:"رعب / بقاء",genreEn:"Horror / Survival",descAr:"ريميك كلاسيكي مرعب — ليون وكلير يواجهان وحوش راكون سيتي.",descEn:"Classic horror remake — Leon and Claire face Raccoon City's monsters.",rating:5,ratingCount:"90k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/883710/header.jpg",features:["أوفلاين كامل","ريميك كلاسيك","مسارين","رعب شديد"]},
+  {id:35,titleAr:"ريزيدنت إيفل 7",titleEn:"Resident Evil 7: Biohazard",genre:"horror",genreAr:"رعب / بقاء",genreEn:"Horror / Survival",descAr:"عودة لجذور الرعب الحقيقي — منظور أول شخص مرعب في بيت الأهوال.",descEn:"Return to true horror roots — terrifying first-person perspective in a house of horrors.",rating:4.5,ratingCount:"65k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/418370/header.jpg",features:["أوفلاين كامل","منظور FP","رعب حقيقي","End of Zoe DLC"]},
+  {id:36,titleAr:"ريزيدنت إيفل 8 فيلاج",titleEn:"Resident Evil Village",genre:"horror",genreAr:"رعب / أكشن",genreEn:"Horror / Action",descAr:"إيثان وينترز في قرية مشؤومة مليئة بالمخلوقات الخارقة. رعب + أكشن مثالي.",descEn:"Ethan Winters in an ominous village full of supernatural creatures.",rating:5,ratingCount:"100k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1196590/header.jpg",features:["أوفلاين كامل","Shadows of Rose DLC","رعب + أكشن","Lady Dimitrescu"]},
+  {id:37,titleAr:"باهومن",titleEn:"Phasmophobia",genre:"horror",genreAr:"رعب / استكشاف",genreEn:"Horror / Investigation",descAr:"صياد الأشباح في منازل مسكونة مع معدات التحقيق والرعب الحقيقي.",descEn:"Ghost hunting in haunted houses with investigation equipment and real horror.",rating:4.5,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/739630/header.jpg",features:["أوفلاين كامل","صيد أشباح","رعب تعاوني","تحديثات مستمرة"]},
+  {id:38,titleAr:"سايلنت هيل 2 ريميك",titleEn:"Silent Hill 2 Remake",genre:"horror",genreAr:"رعب / نفسي",genreEn:"Horror / Psychological",descAr:"ريميك الكلاسيكي الأسطوري مع رسومات حديثة ورعب نفسي عميق.",descEn:"Remake of the legendary classic with modern graphics and deep psychological horror.",rating:5,ratingCount:"80k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2124490/header.jpg",features:["أوفلاين كامل","ريميك كلاسيك","رعب نفسي","رسومات حديثة"]},
+  {id:39,titleAr:"ليتل نايتمرز 2",titleEn:"Little Nightmares II",genre:"horror",genreAr:"رعب / بازل",genreEn:"Horror / Puzzle",descAr:"رحلة مرعبة وجميلة في آن واحد مع أطفال يهربون من الوحوش المرعبة.",descEn:"A terrifying yet beautiful journey as children flee from horrifying monsters.",rating:4.5,ratingCount:"35k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/860510/header.jpg",features:["أوفلاين كامل","رسوم جميلة","رعب ناعم","بازل ذكي"]},
+  {id:40,titleAr:"فايف نايتس آت فريدي'ز",titleEn:"Five Nights at Freddy's Security Breach",genre:"horror",genreAr:"رعب / استراتيجية",genreEn:"Horror / Strategy",descAr:"ليلة رعب في مركز ترفيهي مع تماثيل آلية مخيفة تطاردك في الظلام.",descEn:"A horror night in an entertainment center with scary animatronics hunting you.",rating:4,ratingCount:"30k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/747660/header.jpg",features:["أوفلاين كامل","رعب فريدي","بيئة ضخمة","عالم مفتوح"]},
+
+  // Simulation
+  {id:41,titleAr:"فارم سيميوليتر 22",titleEn:"Farming Simulator 22",genre:"simulation",genreAr:"محاكاة زراعة",genreEn:"Farming Simulation",descAr:"العب دور المزارع وابنِ مزرعتك الخاصة في بيئة واقعية وجميلة.",descEn:"Play the role of a farmer and build your own farm in a realistic environment.",rating:4,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1248130/header.jpg",features:["أوفلاين كامل","محاكاة واقعية","100+ محصول","معدات ضخمة"]},
+  {id:42,titleAr:"يورو تراك سيميوليتر 2",titleEn:"Euro Truck Simulator 2",genre:"simulation",genreAr:"محاكاة قيادة",genreEn:"Driving Simulation",descAr:"قُد شاحنتك عبر أوروبا وابنِ شركة نقل ضخمة. إدمان هادئ ومريح.",descEn:"Drive your truck across Europe and build a huge transport company.",rating:4.5,ratingCount:"120k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/227300/header.jpg",features:["أوفلاين كامل","أوروبا كاملة","شركة نقل","مجتمع ضخم"]},
+  {id:43,titleAr:"فلايت سيميوليتر 2020",titleEn:"Microsoft Flight Simulator 2020",genre:"simulation",genreAr:"محاكاة طيران",genreEn:"Flight Simulation",descAr:"محاكاة الطيران الأكثر واقعية على الإطلاق — الأرض كلها خريطة مفتوحة.",descEn:"The most realistic flight simulation ever — the entire Earth as an open map.",rating:5,ratingCount:"75k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1250410/header.jpg",features:["أوفلاين كامل","العالم كله","طائرات حقيقية","رسومات واقعية"]},
+  {id:44,titleAr:"سيمز 4",titleEn:"The Sims 4",genre:"simulation",genreAr:"محاكاة حياة",genreEn:"Life Simulation",descAr:"اصنع شخصيتك وعش حياة افتراضية كاملة مع منازل ووظائف وعلاقات.",descEn:"Create your character and live a full virtual life with homes, jobs, and relationships.",rating:4,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1222670/header.jpg",features:["أوفلاين كامل","حياة افتراضية","بناء منازل","DLC متنوع"]},
+  {id:45,titleAr:"سيتيز سكاي لاينس 2",titleEn:"Cities: Skylines II",genre:"simulation",genreAr:"محاكاة بناء",genreEn:"City Builder",descAr:"ابنِ مدينة أحلامك من الصفر — خطط للبنية التحتية وأدر الاقتصاد.",descEn:"Build your dream city from scratch — plan infrastructure and manage the economy.",rating:4,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/949230/header.jpg",features:["أوفلاين كامل","بناء مدن","إدارة اقتصاد","مودات لا نهاية"]},
+  {id:46,titleAr:"بلانيت كوستر",titleEn:"Planet Coaster 2",genre:"simulation",genreAr:"محاكاة بناء",genreEn:"Theme Park Simulation",descAr:"ابنِ مدينة ألعاب احترافية مع ألعاب مائية وتصاميم إبداعية.",descEn:"Build a professional amusement park with water rides and creative designs.",rating:4.5,ratingCount:"30k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2688950/header.jpg",features:["أوفلاين كامل","ملاهٍ مائية","إبداع لا نهاية","محرر قوي"]},
+  {id:47,titleAr:"ووتشداوغز ليجن",titleEn:"Watch Dogs: Legion",genre:"action",genreAr:"أكشن / هاكر",genreEn:"Action / Hacker",descAr:"العب أي شخصية في لندن المستقبلية واستخدم الهاكينغ لتحرير المدينة.",descEn:"Play as anyone in futuristic London and use hacking to liberate the city.",rating:4,ratingCount:"35k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2195440/header.jpg",features:["أوفلاين كامل","لندن مستقبلية","هاكينغ","أي شخصية"]},
+
+  // Strategy
+  {id:48,titleAr:"سيفيليزيشن 6",titleEn:"Civilization VI",genre:"strategy",genreAr:"استراتيجية / تاريخية",genreEn:"Strategy / Historical",descAr:"قُد حضارتك من العصر الحجري حتى الفضاء. ملك الاستراتيجية بلا منازع.",descEn:"Lead your civilization from the Stone Age to space. The undisputed king of strategy.",rating:5,ratingCount:"150k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/289070/header.jpg",features:["أوفلاين كامل","26 حضارة","Rise & Fall","Gathering Storm"]},
+  {id:49,titleAr:"توتال وور واهامر 3",titleEn:"Total War: Warhammer III",genre:"strategy",genreAr:"استراتيجية / RPG",genreEn:"Strategy / RPG",descAr:"حروب ملحمية في عالم واهامر الخيالي مع فصائل متنوعة ومعارك ضخمة.",descEn:"Epic wars in the Warhammer fantasy world with diverse factions and massive battles.",rating:4.5,ratingCount:"45k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1142710/header.jpg",features:["أوفلاين كامل","عالم خيالي","فصائل ضخمة","DLC كثير"]},
+  {id:50,titleAr:"ستاركرافت 2",titleEn:"StarCraft II",genre:"strategy",genreAr:"استراتيجية / خيال علمي",genreEn:"Strategy / Sci-Fi",descAr:"ملك استراتيجية الوقت الحقيقي — ثلاث حملات وعالم مستقبلي مثير.",descEn:"The king of real-time strategy — three campaigns and an exciting futuristic world.",rating:5,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2280/header.jpg",features:["أوفلاين كامل","3 حملات","RTS كلاسيك","Wings of Liberty"]},
+  {id:51,titleAr:"إيج أوف إيمبايرز 4",titleEn:"Age of Empires IV",genre:"strategy",genreAr:"استراتيجية / تاريخية",genreEn:"Strategy / Historical",descAr:"عودة سلسلة الاستراتيجية الأسطورية بحضارات تاريخية وحروب ملحمية.",descEn:"Return of the legendary strategy series with historical civilizations and epic wars.",rating:4.5,ratingCount:"60k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1466860/header.jpg",features:["أوفلاين كامل","8 حضارات","حملات تاريخية","رسومات محسنة"]},
+  {id:52,titleAr:"هيرتز أوف أيرن 4",titleEn:"Hearts of Iron IV",genre:"strategy",genreAr:"استراتيجية / حرب",genreEn:"Strategy / WWII",descAr:"العب دور أي دولة في الحرب العالمية الثانية وغير مجرى التاريخ.",descEn:"Play as any country in WWII and change the course of history.",rating:4.5,ratingCount:"80k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/394360/header.jpg",features:["أوفلاين كامل","WWII","كل دول العالم","تاريخ بديل"]},
+  {id:53,titleAr:"إمبيريو أوف ذا آنتس",titleEn:"Empire of the Ants",genre:"strategy",genreAr:"استراتيجية / طبيعة",genreEn:"Strategy / Nature",descAr:"قُد مستعمرة نمل وابنِ إمبراطوريتك الصغيرة بمعارك مصغرة رائعة.",descEn:"Lead an ant colony and build your tiny empire with amazing miniature battles.",rating:4,ratingCount:"20k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1127840/header.jpg",features:["أوفلاين كامل","عالم النمل","استراتيجية فريدة","رسومات خلابة"]},
+
+  // Sports
+  {id:54,titleAr:"فيفا 24",titleEn:"EA Sports FC 24",genre:"sports",genreAr:"رياضة / كرة قدم",genreEn:"Sports / Football",descAr:"كرة القدم الأكثر واقعية مع Ultimate Team وكل الدوريات الكبرى.",descEn:"The most realistic football with Ultimate Team and all major leagues.",rating:4,ratingCount:"150k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2195250/header.jpg",features:["أوفلاين كامل","Ultimate Team","كل الدوريات","HyperMotion V"]},
+  {id:55,titleAr:"فيفا 23",titleEn:"FIFA 23",genre:"sports",genreAr:"رياضة / كرة قدم",genreEn:"Sports / Football",descAr:"آخر إصدار FIFA الرسمي مع كأس العالم 2022 وكل الدوريات.",descEn:"The last official FIFA release with World Cup 2022 and all leagues.",rating:4,ratingCount:"130k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1811260/header.jpg",features:["أوفلاين كامل","كأس العالم 2022","كل الدوريات","FUT 23"]},
+  {id:56,titleAr:"نبا 2كي24",titleEn:"NBA 2K24",genre:"sports",genreAr:"رياضة / كرة سلة",genreEn:"Sports / Basketball",descAr:"كرة السلة الأكثر واقعية مع MyCAREER وMyTEAM وبطولات ضخمة.",descEn:"The most realistic basketball with MyCAREER, MyTEAM, and massive tournaments.",rating:3.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2338770/header.jpg",features:["أوفلاين كامل","MyCAREER","MyTEAM","Kobe Bryant Edition"]},
+  {id:57,titleAr:"رينبو سيكس سيج",titleEn:"Rainbow Six Siege",genre:"shooter",genreAr:"تكتيكي / شوتر",genreEn:"Tactical Shooter",descAr:"شوتر تكتيكي احترافي مع عمليات الوحدات الخاصة ومعارك 5 ضد 5.",descEn:"Professional tactical shooter with special forces operations and 5v5 battles.",rating:4.5,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg",features:["أوفلاين كامل","تكتيكي","60+ عميل","خرائب دمار"]},
+
+  // Shooter
+  {id:58,titleAr:"ديستيني 2",titleEn:"Destiny 2",genre:"shooter",genreAr:"FPS / RPG",genreEn:"FPS / RPG",descAr:"شوتر فضائي رائع مع محتوى ضخم وحملات ملحمية ومعارك ريد.",descEn:"Amazing space shooter with massive content, epic campaigns, and raid battles.",rating:4,ratingCount:"90k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/header.jpg",features:["أوفلاين كامل","FPS / RPG","حملات ضخمة","شخصيات متعددة"]},
+  {id:59,titleAr:"بوردرلاندز 3",titleEn:"Borderlands 3",genre:"shooter",genreAr:"FPS / RPG",genreEn:"FPS / RPG",descAr:"لوتر شوتر مجنون مع ملايين الأسلحة وشخصيات كوميدية لا تُنسى.",descEn:"Crazy looter shooter with millions of weapons and unforgettable comic characters.",rating:4.5,ratingCount:"70k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/397540/header.jpg",features:["أوفلاين كامل","ملايين أسلحة","لوتر شوتر","4 شخصيات"]},
+  {id:60,titleAr:"ميترو إكسودس",titleEn:"Metro Exodus",genre:"shooter",genreAr:"FPS / بقاء",genreEn:"FPS / Survival",descAr:"آرتيوم في رحلة عبر روسيا ما بعد النووية في شاحنة عملاقة.",descEn:"Artyom on a journey through post-nuclear Russia in a giant train.",rating:4.5,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg",features:["أوفلاين كامل","Enhanced Edition","روسيا نووية","DLC مضمن"]},
+  {id:61,titleAr:"تيتانفول 2",titleEn:"Titanfall 2",genre:"shooter",genreAr:"FPS / خيال علمي",genreEn:"FPS / Sci-Fi",descAr:"أفضل حملة FPS على الإطلاق مع روبوتات ضخمة وحركة بهلوانية مذهلة.",descEn:"The best FPS campaign ever with massive robots and amazing acrobatic movement.",rating:5,ratingCount:"85k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1237970/header.jpg",features:["أوفلاين كامل","أفضل FPS","Titan ضخم","حركة مذهلة"]},
+  {id:62,titleAr:"كولد أوف ديوتي BO3",titleEn:"Call of Duty: Black Ops III",genre:"shooter",genreAr:"FPS / حرب",genreEn:"FPS / War",descAr:"حملة في المستقبل مع زومبي رهيب وحروب متعددة اللاعبين.",descEn:"Campaign in the future with amazing zombies and multiplayer wars.",rating:4,ratingCount:"100k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/311210/header.jpg",features:["أوفلاين كامل","زومبي","حملة مستقبلية","موضوع خيالي"]},
+  {id:63,titleAr:"فار كراي 6",titleEn:"Far Cry 6",genre:"shooter",genreAr:"FPS / أكشن",genreEn:"FPS / Action",descAr:"جزيرة استوائية تحت حكم دكتاتور قاسٍ — ثورة مسلحة مثيرة.",descEn:"A tropical island under a harsh dictator — an exciting armed revolution.",rating:4,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/2369390/header.jpg",features:["أوفلاين كامل","جزيرة مفتوحة","Giancarlo Esposito","DLC مضمن"]},
+  {id:64,titleAr:"وولفإنشتاين نيو أوردر",titleEn:"Wolfenstein: The New Order",genre:"shooter",genreAr:"FPS / حرب",genreEn:"FPS / WWII",descAr:"BJ بلازكوفيتش يحارب النازيين في بديل تاريخي مثير ومجنون.",descEn:"BJ Blazkowicz fights Nazis in a thrilling historical alternate reality.",rating:4.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/201810/header.jpg",features:["أوفلاين كامل","FPS","قصة رائعة","عالم بديل"]},
+
+  // Indie
+  {id:65,titleAr:"هولو نايت",titleEn:"Hollow Knight",genre:"indie",genreAr:"إندي / مغامرة",genreEn:"Indie / Adventure",descAr:"مغامرة حشرات في عالم تحت الأرض مليء بالأسرار والمعارك الصعبة.",descEn:"An insect adventure in an underground world full of secrets and tough battles.",rating:5,ratingCount:"150k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg",features:["أوفلاین کامل","متشعب","40+ ساعة","Silksong قادم"]},
+  {id:66,titleAr:"سيلستي",titleEn:"Celeste",genre:"indie",genreAr:"إندي / منصات",genreEn:"Indie / Platformer",descAr:"فتاة تتسلق جبلاً صعباً — لعبة منصات رائعة مع قصة عاطفية عن القلق.",descEn:"A girl climbing a difficult mountain — amazing platformer with an emotional story.",rating:5,ratingCount:"70k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/504230/header.jpg",features:["أوفلاين كامل","منصات صعبة","قصة عاطفية","موسيقى رائعة"]},
+  {id:67,titleAr:"أندرتيل",titleEn:"Undertale",genre:"indie",genreAr:"إندي / RPG",genreEn:"Indie / RPG",descAr:"RPG ثوري — اختر القتال أو السلام وكل خيار يغير القصة كلياً.",descEn:"A revolutionary RPG — choose fight or peace, every choice changes the whole story.",rating:5,ratingCount:"200k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/391540/header.jpg",features:["أوفلاين كامل","قصة فريدة","3 نهايات","كلاسيك إندي"]},
+  {id:68,titleAr:"ستاردو فالي",titleEn:"Stardew Valley",genre:"indie",genreAr:"إندي / محاكاة",genreEn:"Indie / Simulation",descAr:"مزرعة هادئة في قرية ريفية — احزر من صنع هذه الكنز وحده؟ شخص واحد!",descEn:"A peaceful farm in a rural village — can you guess this masterpiece was made by one person?",rating:5,ratingCount:"250k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",features:["أوفلاين كامل","مزرعة","علاقات","شخص واحد صنعه"]},
+  {id:69,titleAr:"كوبهيد",titleEn:"Cuphead",genre:"indie",genreAr:"إندي / أكشن",genreEn:"Indie / Action",descAr:"أسلوب رسوم متحركة الثلاثينيات مع معارك رؤساء صعبة جداً.",descEn:"1930s cartoon animation style with incredibly hard boss battles.",rating:5,ratingCount:"100k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg",features:["أوفلاين كامل","رسوم 1930","صعوبة عالية","DLC مضمن"]},
+  {id:70,titleAr:"ديد سيلز",titleEn:"Dead Cells",genre:"indie",genreAr:"إندي / روجلايك",genreEn:"Indie / Roguelike",descAr:"روجلايك مذهل مع حركة سلسة وأسلحة متنوعة وتحدٍ لا نهاية له.",descEn:"Amazing roguelike with smooth movement, diverse weapons, and endless challenge.",rating:5,ratingCount:"80k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/588650/header.jpg",features:["أوفلاين كامل","روجلايك","DLC كثير","تحدي لا نهاية"]},
+  {id:71,titleAr:"هايديس",titleEn:"Hades",genre:"indie",genreAr:"إندي / روجلايك",genreEn:"Indie / Roguelike",descAr:"الهروب من الجحيم في روجلايك فائق الجودة مع قصة تتطور مع كل محاولة.",descEn:"Escape from hell in a top-quality roguelike with a story that evolves each attempt.",rating:5,ratingCount:"120k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg",features:["أوفلاين كامل","روجلايك","قصة تطورية","أسطورة يونانية"]},
+  {id:72,titleAr:"ريتشارد وودز",titleEn:"Dave the Diver",genre:"indie",genreAr:"إندي / مغامرة",genreEn:"Indie / Adventure",descAr:"غطاسة نهاراً ومطعم سمك ليلاً — لعبة إندي مريحة ومبتكرة.",descEn:"Diving by day, fish restaurant by night — a relaxing and innovative indie game.",rating:4.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1868140/header.jpg",features:["أوفلاين كامل","غوص","مطعم","مريحة وممتعة"]},
+  {id:73,titleAr:"أورولوجي",titleEn:"Outer Wilds",genre:"indie",genreAr:"إندي / استكشاف",genreEn:"Indie / Exploration",descAr:"استكشاف نظام شمسي في حلقة زمنية تعاد كل 22 دقيقة — لغز فضائي عميق.",descEn:"Exploring a solar system in a 22-minute time loop — a deep space mystery.",rating:5,ratingCount:"45k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/753640/header.jpg",features:["أوفلاين كامل","لغز عميق","فضاء فريد","Echoes of the Eye"]},
+  {id:74,titleAr:"باسيلا",titleEn:"Bastion",genre:"indie",genreAr:"إندي / RPG",genreEn:"Indie / RPG",descAr:"روايات خيالية مع سارد بصوت مميز وعالم يتشكل تحت قدميك أثناء المشي.",descEn:"Fantasy narrative with a distinctive narrator's voice and a world that forms under your feet.",rating:4.5,ratingCount:"30k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/107100/header.jpg",features:["أوفلاين كامل","راوي أسطوري","عالم فريد","كلاسيك"]},
+
+  // More Action / Adventure
+  {id:75,titleAr:"سايبر شادو",titleEn:"Ghostwire: Tokyo",genre:"action",genreAr:"أكشن / رعب",genreEn:"Action / Horror",descAr:"طوكيو فارغة من السكان والأشباح تجوب الشوارع — فنون خارقة ومرعبة.",descEn:"Tokyo emptied of residents with ghosts roaming the streets — supernatural arts.",rating:4,ratingCount:"35k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1475810/header.jpg",features:["أوفلاين كامل","طوكيو","قدرات خارقة","أشباح يابانية"]},
+  {id:76,titleAr:"بريداتور هانتينغ",titleEn:"Deathloop",genre:"action",genreAr:"FPS / لغز",genreEn:"FPS / Puzzle",descAr:"اكسر الحلقة الزمنية في جزيرة مليئة بالأعداء مع أسلوب فريد.",descEn:"Break the time loop on an enemy-filled island with a unique style.",rating:4.5,ratingCount:"40k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1252330/header.jpg",features:["أوفلاين كامل","FPS فريد","حلقة زمنية","أسلوب 60s"]},
+  {id:77,titleAr:"ميدل إيرث شادو أوف وار",titleEn:"Middle-earth: Shadow of War",genre:"rpg",genreAr:"RPG / أكشن",genreEn:"RPG / Action",descAr:"عالم تولكين مع نظام Nemesis الفريد الذي يجعل كل عدو يتذكرك.",descEn:"Tolkien's world with the unique Nemesis system where every enemy remembers you.",rating:4.5,ratingCount:"55k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/356190/header.jpg",features:["أوفلاين كامل","نظام Nemesis","عالم تولكين","جيش أوركس"]},
+  {id:78,titleAr:"أيد سهام",titleEn:"Control",genre:"action",genreAr:"أكشن / خيال علمي",genreEn:"Action / Sci-Fi",descAr:"مكتب حكومي سري مليء بالظواهر الخارقة — جيسي فادن ومهمة تحرير المبنى.",descEn:"A secret government office full of paranormal phenomena — Jesse Faden's liberation mission.",rating:4.5,ratingCount:"50k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/870780/header.jpg",features:["أوفلاين كامل","Ultimate Edition","ظواهر خارقة","DLC مضمن"]},
+  {id:79,titleAr:"نيير أوتوماتا",titleEn:"NieR: Automata",genre:"rpg",genreAr:"RPG / أكشن",genreEn:"RPG / Action",descAr:"روبوتات أندرويد في حرب ضد الآلات — فلسفة وجودية عميقة ومعارك رائعة.",descEn:"Android robots in war against machines — deep existential philosophy and amazing battles.",rating:5,ratingCount:"90k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/524220/header.jpg",features:["أوفلاين كامل","فلسفة عميقة","5 نهايات","موسيقى أسطورية"]},
+  {id:80,titleAr:"كينغدم كامز ديليفرنس 2",titleEn:"Kingdom Come: Deliverance II",genre:"rpg",genreAr:"RPG / تاريخي",genreEn:"RPG / Historical",descAr:"محاكاة تاريخية في بوهيميا القرن الخامس عشر مع واقعية لا مثيل لها.",descEn:"Historical simulation in 15th century Bohemia with unmatched realism.",rating:4.5,ratingCount:"60k",img:"https://cdn.cloudflare.steamstatic.com/steam/apps/1771300/header.jpg",features:["أوفلاين كامل","تاريخي","واقعية عالية","RPG عميق"]}
+];
+
+let currentLang = 'ar';
+let currentFilter = 'all';
+
+const TRANSLATIONS = {
+  ar: {
+    badge: "✅ جميع الحسابات أوفلاين - تعمل بدون إنترنت",
+    tagline: "متجر حسابات ستيم الأوفلاين — العب بدون انقطاع",
+    stat1: "عميل راضٍ", stat2: "لعبة متاحة", stat3: "سعر موحد", stat4: "تسليم فوري",
+    promoMain: "🔥 عرض لا يُفوَّت! كل الألعاب بسعر ثابت",
+    promoSub: "احصل على حساب ستيم أوفلاين لأفضل الألعاب بدولار واحد فقط",
+    promoLabel: "السعر الموحد", promoPer: "لكل حساب",
+    searchPlaceholder: "🔍 ابحث عن لعبة...",
+    filterTitle: "تصفية حسب النوع",
+    filters: {all:"الكل",action:"أكشن",rpg:"RPG",adventure:"مغامرة",simulation:"محاكاة",strategy:"استراتيجية",horror:"رعب",sports:"رياضة",shooter:"شوتر",indie:"إندي"},
+    sectionTitle: "🎮 أشهر الألعاب المتاحة",
+    countLabel: "لعبة متاحة",
+    buyBtn: "🛒 اشترِ",
+    orderBtn: "🛒 اطلب الآن",
+    howTitle: "كيف يعمل؟", howSub: "خطوات بسيطة للحصول على حسابك",
+    s1: "اختر لعبتك", s2: "تواصل معنا", s3: "أتمّ الدفع", s4: "استلم الحساب",
+    s1d: "تصفح مكتبتنا واختر اللعبة التي تريدها بسعر 1 دولار فقط",
+    s2d: "أرسل لنا عبر التيليغرام أو البريد مع اسم اللعبة",
+    s3d: "ادفع دولاراً واحداً فقط عبر الطريقة المتفق عليها",
+    s4d: "يُرسل إليك الحساب فوراً بعد تأكيد الدفع. العب مباشرة!",
+    contactTitle: "📞 تواصل معنا", contactSub: "نحن هنا لمساعدتك على مدار الساعة",
+    tgLabel: "تيليغرام", emLabel: "البريد الإلكتروني",
+    footerText: "جميع الحقوق محفوظة © 2025 — حسابات أوفلاين تعمل بدون إنترنت",
+    noRes: "لا توجد نتائج — جرب البحث بكلمة أخرى"
+  },
+  en: {
+    badge: "✅ All Accounts Offline — Works Without Internet",
+    tagline: "Steam Offline Accounts Store — Play Without Interruption",
+    stat1: "Happy Customers", stat2: "Games Available", stat3: "Flat Price", stat4: "Instant Delivery",
+    promoMain: "🔥 Unbeatable Deal! All Games at a Fixed Price",
+    promoSub: "Get a Steam offline account for the best games for just $1",
+    promoLabel: "FLAT PRICE", promoPer: "Per Account",
+    searchPlaceholder: "🔍 Search for a game...",
+    filterTitle: "FILTER BY GENRE",
+    filters: {all:"All",action:"Action",rpg:"RPG",adventure:"Adventure",simulation:"Simulation",strategy:"Strategy",horror:"Horror",sports:"Sports",shooter:"Shooter",indie:"Indie"},
+    sectionTitle: "🎮 Most Popular Available Games",
+    countLabel: "games available",
+    buyBtn: "🛒 Buy",
+    orderBtn: "🛒 Order Now",
+    howTitle: "How Does It Work?", howSub: "Simple steps to get your account",
+    s1: "Choose Your Game", s2: "Contact Us", s3: "Complete Payment", s4: "Receive Account",
+    s1d: "Browse our library and pick the game you want for just $1",
+    s2d: "Send us via Telegram or email with the game name",
+    s3d: "Pay just one dollar via the agreed payment method",
+    s4d: "The account is sent instantly after payment confirmation. Play right away!",
+    contactTitle: "📞 Contact Us", contactSub: "We're here to help you 24/7",
+    tgLabel: "Telegram", emLabel: "Email",
+    footerText: "All Rights Reserved © 2025 — Offline Accounts Work Without Internet",
+    noRes: "No Results Found — Try a different keyword"
+  }
+};
+
+function applyLang(lang) {
+  const t = TRANSLATIONS[lang];
+  document.getElementById('badge-text').textContent = t.badge;
+  document.getElementById('tagline').textContent = t.tagline;
+  document.getElementById('stat1').textContent = t.stat1;
+  document.getElementById('stat2').textContent = t.stat2;
+  document.getElementById('stat3').textContent = t.stat3;
+  document.getElementById('stat4').textContent = t.stat4;
+  document.getElementById('promo-main').textContent = t.promoMain;
+  document.getElementById('promo-sub').textContent = t.promoSub;
+  document.getElementById('promo-label').textContent = t.promoLabel;
+  document.getElementById('promo-per').textContent = t.promoPer;
+  document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+  document.getElementById('filter-title').textContent = t.filterTitle;
+  document.getElementById('section-title-text').textContent = t.sectionTitle;
+  document.getElementById('countLabel').textContent = t.countLabel;
+  document.getElementById('how-title').textContent = t.howTitle;
+  document.getElementById('how-sub').textContent = t.howSub;
+  document.getElementById('s1-ar').textContent = t.s1;
+  document.getElementById('s2-ar').textContent = t.s2;
+  document.getElementById('s3-ar').textContent = t.s3;
+  document.getElementById('s4-ar').textContent = t.s4;
+  document.getElementById('s1-desc').textContent = t.s1d;
+  document.getElementById('s2-desc').textContent = t.s2d;
+  document.getElementById('s3-desc').textContent = t.s3d;
+  document.getElementById('s4-desc').textContent = t.s4d;
+  document.getElementById('contact-title').textContent = t.contactTitle;
+  document.getElementById('contact-sub').textContent = t.contactSub;
+  document.getElementById('tg-label').textContent = t.tgLabel;
+  document.getElementById('em-label').textContent = t.emLabel;
+  document.getElementById('footer-text').textContent = t.footerText;
+  document.getElementById('no-res-text').textContent = t.noRes;
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    const f = btn.dataset.filter;
+    if (t.filters[f]) btn.textContent = t.filters[f];
+  });
+}
+
+function renderGames(games) {
+  const grid = document.getElementById('gamesGrid');
+  const noResults = document.getElementById('noResults');
+  const existing = grid.querySelectorAll('.game-card');
+  existing.forEach(c => c.remove());
+
+  document.getElementById('countNum').textContent = games.length;
+
+  if (games.length === 0) { noResults.classList.add('show'); return; }
+  noResults.classList.remove('show');
+
+  const t = TRANSLATIONS[currentLang];
+  games.forEach((g, i) => {
+    const starFull = Math.floor(g.rating);
+    const hasHalf = g.rating % 1 !== 0;
+    let starsHTML = '★'.repeat(starFull) + (hasHalf ? '⭐' : '') + '☆'.repeat(5 - starFull - (hasHalf ? 1 : 0));
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.style.animationDelay = Math.min(i * 0.04, 0.6) + 's';
+    card.onclick = () => openModal(g);
+    const titleMain = currentLang === 'ar' ? g.titleAr : g.titleEn;
+    const titleSub = currentLang === 'ar' ? g.titleEn : g.titleAr;
+    const genre = currentLang === 'ar' ? g.genreAr : g.genreEn;
+    const desc = currentLang === 'ar' ? g.descAr : g.descEn;
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img src="${g.img}" alt="${g.titleEn}" loading="lazy" onerror="this.src='https://via.placeholder.com/460x215/1b2838/66c0f4?text=${encodeURIComponent(g.titleEn)}'" />
+        <div class="card-overlay"></div>
+        <div class="card-badge">${genre}</div>
+        <div class="card-offline-tag">OFFLINE</div>
+      </div>
+      <div class="card-body">
+        <div class="card-rating">
+          <span class="stars">${'★'.repeat(starFull)}${hasHalf?'½':''}${'☆'.repeat(5-starFull-(hasHalf?1:0))}</span>
+          <span class="rating-count">(${g.ratingCount})</span>
+        </div>
+        <div class="card-title-ar">${titleMain}</div>
+        <div class="card-title-en">${titleSub}</div>
+        <div class="card-desc">${desc}</div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="price-old">$59</span>
+            <span class="price-new">$1</span>
+          </div>
+          <button class="buy-btn" onclick="event.stopPropagation();openModal(GAMES.find(x=>x.id===${g.id}))">${t.buyBtn}</button>
+        </div>
+      </div>`;
+    grid.insertBefore(card, noResults);
+  });
+}
+
+function filterGames() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = GAMES;
+  if (currentFilter !== 'all') filtered = filtered.filter(g => g.genre === currentFilter);
+  if (search) filtered = filtered.filter(g =>
+    g.titleAr.toLowerCase().includes(search) ||
+    g.titleEn.toLowerCase().includes(search) ||
+    g.genreAr.toLowerCase().includes(search) ||
+    g.genreEn.toLowerCase().includes(search)
+  );
+  renderGames(filtered);
+}
+
+function setFilter(el, filter) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = filter;
+  filterGames();
+}
+
+function openModal(g) {
+  document.getElementById('modalImg').src = g.img;
+  document.getElementById('modalImg').onerror = function() {
+    this.src = `https://via.placeholder.com/500x200/1b2838/66c0f4?text=${encodeURIComponent(g.titleEn)}`;
+  };
+  document.getElementById('modalGenre').textContent = currentLang === 'ar' ? g.genreAr : g.genreEn;
+  document.getElementById('modalTitleAr').textContent = currentLang === 'ar' ? g.titleAr : g.titleEn;
+  document.getElementById('modalTitleEn').textContent = currentLang === 'ar' ? g.titleEn : g.titleAr;
+  document.getElementById('modalDesc').textContent = currentLang === 'ar' ? g.descAr : g.descEn;
+  document.getElementById('modalOrderBtn').textContent = TRANSLATIONS[currentLang].orderBtn;
+  const feat = document.getElementById('modalFeatures');
+  feat.innerHTML = g.features.map(f => `<span class="feature-tag">${f}</span>`).join('');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target.id === 'modal') closeModal();
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.body.direction = lang === 'ar' ? 'rtl' : 'ltr';
+  if (lang === 'en') document.body.classList.add('ltr');
+  else document.body.classList.remove('ltr');
+  document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  applyLang(lang);
+  filterGames();
+}
+
+document.getElementById('gameCount').textContent = GAMES.length;
+renderGames(GAMES);
+document.getElementById('countNum').textContent = GAMES.length;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
